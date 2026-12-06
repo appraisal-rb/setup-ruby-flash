@@ -820,6 +820,20 @@ runs:
           echo "Using latest stable Ruby version: $RUBY_VERSION"
         fi
 
+        # Resolve X.Y floats (including the "ruby" alias above) to the latest
+        # available patch release. The Ruby installation cache key includes
+        # this step's version output, so an unresolved float would cache the
+        # first installed patch and never pick up later patches.
+        if [[ "$RUBY_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+          RESOLVED_VERSION=$(rv ruby list --format json 2>/dev/null | jq -r --arg req "$RUBY_VERSION" '[ .[] | (.Remote // .Installed // {}) | .version | sub("^ruby-"; "") | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) | select(startswith($req + ".")) | split(".") | map(tonumber) ] | max // empty | join(".")' 2>/dev/null)
+          if [ -n "$RESOLVED_VERSION" ]; then
+            echo "Resolved Ruby $RUBY_VERSION to the latest available patch: $RESOLVED_VERSION"
+            RUBY_VERSION="$RESOLVED_VERSION"
+          else
+            echo "No patch release found for Ruby $RUBY_VERSION; using it as-is"
+          fi
+        fi
+
         echo "version=$RUBY_VERSION" >> $GITHUB_OUTPUT
         echo "Using Ruby version: $RUBY_VERSION"
 

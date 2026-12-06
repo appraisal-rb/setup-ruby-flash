@@ -39,6 +39,20 @@ RSpec.describe 'action.yml' do
     expect(install_step.fetch('run')).to include('bundle install --gemfile "$GEMFILE" --jobs 4')
   end
 
+  it 'resolves major.minor Ruby floats to the latest available patch before keying the Ruby cache' do
+    step = steps.fetch(step_names.index('Detect Ruby version'))
+    script = step.fetch('run')
+
+    # The Ruby installation cache key includes steps.detect-ruby.outputs.version;
+    # an unresolved float (e.g. "4.0" from the "ruby" alias) caches the first
+    # installed patch and never picks up later patches.
+    expect(script).to include('rv ruby list --format json')
+    expect(script).to include('RESOLVED_VERSION')
+    expect(script).to include('^[0-9]+\.[0-9]+$')
+    cache_step = steps.fetch(step_names.index('Cache Ruby installation'))
+    expect(cache_step.dig('with', 'key')).to include('steps.detect-ruby.outputs.version')
+  end
+
   it 'recovers Windows native extensions under their Makefile target prefix' do
     install_step = steps.fetch(step_names.index('Install gems with rv'))
     script = install_step.fetch('run')
