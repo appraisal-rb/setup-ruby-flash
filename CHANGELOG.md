@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ruby installation cache no longer pins stale patches**: `detect-ruby` now resolves major.minor floats (including the `ruby` latest-stable alias) to the latest available patch via the rv release index before the cache key is computed. Previously the key used the requested float (`4.0`), so the first patch installed under it (e.g. 4.0.7) was restored on every later run even after newer patches shipped — workflows asking for the latest stable Ruby were pinned to whatever patch was cached first.
+
 ### Security
 
 - Pin every action used by `action.yml` and the CI workflows to a full-length commit SHA at its latest release, so consumers whose policy requires SHA-pinned actions (including nested ones) can use this action: `actions/checkout` v7.0.1, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `actions/setup-go` v7.1.0, `ruby/setup-ruby` v1.344.0, and `dtolnay/rust-toolchain` (stable branch).
