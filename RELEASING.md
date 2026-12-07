@@ -21,11 +21,12 @@ Every release **must** update both the specific version tag (`v2.X`) and the flo
    git push origin "$VERSION"
    ```
 
-4. **Move and force-push the floating major tag (`v2`)** to the exact same commit:
+4. **Move and force-push the floating major tag (`v2`)** to the exact same commit and update the `v2` GitHub Release description:
 
    ```bash
    git tag -fa v2 "$VERSION" -m "Evergreen major version 2 points to $VERSION"
    git push --force origin refs/tags/v2
+   gh release edit v2 --notes "Evergreen major-version release pointer for $VERSION."
    ```
 
 5. Publish the GitHub Release:
