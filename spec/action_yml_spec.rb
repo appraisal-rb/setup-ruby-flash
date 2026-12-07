@@ -53,6 +53,21 @@ RSpec.describe 'action.yml' do
     expect(cache_step.dig('with', 'key')).to include('steps.detect-ruby.outputs.version')
   end
 
+  it 'parses mise.toml with scripts/parse-mise-toml.sh in both version-detection steps' do
+    [
+      steps.fetch(step_names.index('Check Ruby version support')),
+      steps.fetch(step_names.index('Detect Ruby version'))
+    ].each do |step|
+      script = step.fetch('run')
+
+      expect(script).to include('bash "${GITHUB_ACTION_PATH//\\\\//}/scripts/parse-mise-toml.sh" mise.toml')
+      expect(script).not_to include("grep 'ruby' mise.toml")
+    end
+
+    detect_script = steps.fetch(step_names.index('Detect Ruby version')).fetch('run')
+    expect(detect_script).to include('No Ruby version found under [tools] in mise.toml')
+  end
+
   it 'recovers Windows native extensions under their Makefile target prefix' do
     install_step = steps.fetch(step_names.index('Install gems with rv'))
     script = install_step.fetch('run')
