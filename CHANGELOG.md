@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **`mise.toml` parsing uses a real TOML parser** ([#27](https://github.com/appraisal-rb/setup-ruby-flash/issues/27), [#28](https://github.com/appraisal-rb/setup-ruby-flash/pull/28)): Replaced `grep`/`sed` parsing in `action.yml` with `scripts/parse-mise-toml.sh`, which reads `tools.ruby` using Python 3.11+'s stdlib `tomllib`. Prevents `[tasks.*]`, `[env]`, and comment lines mentioning `ruby` from being concatenated into the version string, and supports strings, dotted keys, inline tables, `[tools.ruby]` sub-tables, and version arrays.
 - **Ruby installation cache no longer pins stale patches**: `detect-ruby` now resolves major.minor floats (including the `ruby` latest-stable alias) to the latest available patch via the rv release index before the cache key is computed. Previously the key used the requested float (`4.0`), so the first patch installed under it (e.g. 4.0.7) was restored on every later run even after newer patches shipped — workflows asking for the latest stable Ruby were pinned to whatever patch was cached first.
 
 ### Security
