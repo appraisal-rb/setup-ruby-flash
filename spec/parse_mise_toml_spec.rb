@@ -139,7 +139,7 @@ RSpec.describe 'scripts/parse-mise-toml.sh' do
     end
   end
 
-  it 'fails with a clear error when no TOML parser is available' do
+  it 'fails with a clear error when Python 3.11+ is not available' do
     Dir.mktmpdir do |empty_bin|
       stdout, stderr, status = parse_mise_toml(
         "[tools]\nruby = \"4.0.10\"\n",
@@ -148,7 +148,7 @@ RSpec.describe 'scripts/parse-mise-toml.sh' do
 
       expect(status).not_to be_success
       expect(stdout).to be_empty
-      expect(stderr).to include('no TOML parser available')
+      expect(stderr).to include('Python 3.11+ with stdlib tomllib is required')
     end
   end
 end

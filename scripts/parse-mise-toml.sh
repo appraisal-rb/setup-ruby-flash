@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Parses tools.ruby from a mise.toml file using a real TOML parser.
+# Parses tools.ruby from a mise.toml file using Python's stdlib tomllib.
 # Prints the resolved Ruby version to stdout (or nothing if tools.ruby is absent).
 #
 # Usage: parse-mise-toml.sh [PATH_TO_MISE_TOML]
@@ -17,12 +17,7 @@ find_toml_python() {
   local candidate
   for candidate in python3 python; do
     if command -v "$candidate" >/dev/null 2>&1 && \
-       "$candidate" -c '
-try:
-    import tomllib
-except ImportError:
-    import tomli
-' >/dev/null 2>&1; then
+       "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
       printf '%s\n' "$candidate"
       return 0
     fi
@@ -30,14 +25,14 @@ except ImportError:
   return 1
 }
 
-if python_bin="$(find_toml_python)"; then
-  exec "$python_bin" - "$mise_file" <<'PY'
-import sys
+if ! python_bin="$(find_toml_python)"; then
+  echo "::error::Cannot parse $mise_file: Python 3.11+ with stdlib tomllib is required" >&2
+  exit 1
+fi
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+exec "$python_bin" - "$mise_file" <<'PY'
+import sys
+import tomllib
 
 path = sys.argv[1]
 try:
@@ -63,11 +58,3 @@ if isinstance(ruby, str):
 elif isinstance(ruby, (int, float)) and not isinstance(ruby, bool):
     print(ruby)
 PY
-fi
-
-if command -v yq >/dev/null 2>&1 && yq --version 2>/dev/null | grep -Eq 'mikefarah|version v4\.'; then
-  exec yq -p toml '(.tools.ruby | if tag == "!!seq" then .[0] else . end | if tag == "!!map" then .version else . end | select(tag == "!!str" or tag == "!!int" or tag == "!!float")) // ""' "$mise_file"
-fi
-
-echo "::error::Cannot parse $mise_file: no TOML parser available (requires Python 3.11+ with tomllib, Python with tomli, or yq v4)" >&2
-exit 1
