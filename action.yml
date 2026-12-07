@@ -309,7 +309,7 @@ runs:
           elif [ -f ".tool-versions" ]; then
             RUBY_VERSION=$(grep '^ruby ' .tool-versions | awk '{print $2}')
           elif [ -f "mise.toml" ]; then
-            RUBY_VERSION=$(grep 'ruby' mise.toml | sed 's/.*= *"\?\([^"]*\)"\?.*/\1/')
+            RUBY_VERSION=$(bash "${GITHUB_ACTION_PATH//\\//}/scripts/parse-mise-toml.sh" mise.toml)
           fi
         fi
         
@@ -803,7 +803,11 @@ runs:
             RUBY_VERSION=$(grep '^ruby ' .tool-versions | awk '{print $2}')
             echo "Found Ruby version in .tool-versions: $RUBY_VERSION"
           elif [ -f "mise.toml" ]; then
-            RUBY_VERSION=$(grep 'ruby' mise.toml | sed 's/.*= *"\?\([^"]*\)"\?.*/\1/')
+            RUBY_VERSION=$(bash "${GITHUB_ACTION_PATH//\\//}/scripts/parse-mise-toml.sh" mise.toml)
+            if [ -z "$RUBY_VERSION" ]; then
+              echo "::error::No Ruby version found under [tools] in mise.toml"
+              exit 1
+            fi
             echo "Found Ruby version in mise.toml: $RUBY_VERSION"
           else
             echo "::error::No Ruby version specified and no version file found (.ruby-version, .tool-versions, mise.toml)"
