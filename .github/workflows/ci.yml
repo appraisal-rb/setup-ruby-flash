@@ -28,6 +28,12 @@ defaults:
     shell: bash
 
 jobs:
+  version-resolution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 spec/action/version_resolution_test.py
+
   # Test the action itself across platforms and Ruby versions
   test-action:
     name: Action Test (${{ matrix.os }}, Ruby ${{ matrix.ruby }})

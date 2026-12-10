@@ -620,11 +620,15 @@ runs:
           fi
         
           # Resolve to commit SHA using GitHub API
-          COMMIT_SHA=$(gh api "repos/$REPO/commits/$REF" --jq '.sha' 2>/dev/null || echo "$REF")
+          if ! COMMIT_SHA=$(gh api "repos/$REPO/commits/$REF" --jq '.sha' 2>/dev/null) || [[ ! "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            COMMIT_SHA="$REF"
+          fi
           VERSION="${COMMIT_SHA:0:12}"  # Use first 12 chars of SHA
           echo "Using rv git ref: $GIT_REF (commit: $VERSION)"
         elif [ "${{ inputs.rv-version }}" = "latest" ]; then
-          VERSION=$(gh api repos/spinel-coop/rv/releases/latest --jq '.tag_name' 2>/dev/null || echo "v0.7.0")
+          if ! VERSION=$(gh api repos/spinel-coop/rv/releases/latest --jq '.tag_name' 2>/dev/null) || [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)?([.-][0-9A-Za-z.-]+)?$ ]]; then
+            VERSION="v0.7.0"
+          fi
           echo "build-from-source=false" >> $GITHUB_OUTPUT
         else
           VERSION="${{ inputs.rv-version }}"
@@ -1779,11 +1783,15 @@ runs:
           fi
         
           # Resolve to commit SHA using GitHub API
-          COMMIT_SHA=$(gh api "repos/$REPO/commits/$REF" --jq '.sha' 2>/dev/null || echo "$REF")
+          if ! COMMIT_SHA=$(gh api "repos/$REPO/commits/$REF" --jq '.sha' 2>/dev/null) || [[ ! "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            COMMIT_SHA="$REF"
+          fi
           VERSION="${COMMIT_SHA:0:12}"  # Use first 12 chars of SHA
           echo "Using ore git ref: $GIT_REF (commit: $VERSION)"
         elif [ "${{ inputs.ore-version }}" = "latest" ]; then
-          VERSION=$(gh api repos/contriboss/ore-light/releases/latest --jq '.tag_name' 2>/dev/null || echo "v0.18.0")
+          if ! VERSION=$(gh api repos/contriboss/ore-light/releases/latest --jq '.tag_name' 2>/dev/null) || [[ ! "$VERSION" =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)?([.-][0-9A-Za-z.-]+)?$ ]]; then
+            VERSION="v0.18.0"
+          fi
           echo "build-from-source=false" >> $GITHUB_OUTPUT
         else
           VERSION="${{ inputs.ore-version }}"
@@ -1808,7 +1816,9 @@ runs:
           fi
         
           # Resolve to commit SHA
-          GFGO_SHA=$(gh api "repos/$GFGO_REPO/commits/$GFGO_REF_NAME" --jq '.sha' 2>/dev/null || echo "$GFGO_REF")
+          if ! GFGO_SHA=$(gh api "repos/$GFGO_REPO/commits/$GFGO_REF_NAME" --jq '.sha' 2>/dev/null) || [[ ! "$GFGO_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            GFGO_SHA="$GFGO_REF"
+          fi
           GFGO_VERSION="${GFGO_SHA:0:12}"
           echo "gfgo-version=$GFGO_VERSION" >> $GITHUB_OUTPUT
           echo "Using gemfile-go git ref: $GFGO_REF (commit: $GFGO_VERSION)"
